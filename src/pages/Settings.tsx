@@ -8,7 +8,7 @@ import { CHECKLIST_TAGS, EVENT_TYPES, GOAL_METRICS, PRIORITIES, TYPE_COLORS } fr
 import { DEFAULT_TASK_TEMPLATES } from '../lib/defaults'
 import { MY_NAME_KEY, getMyName } from '../lib/merge'
 import { monthKey } from '../lib/dates'
-import { download } from '../lib/csv'
+import { BACKUP_TABLES, lastBackup, runBackup } from '../lib/backup'
 
 export default function Settings() {
   const [tab, setTab] = useState('Goals')
@@ -231,17 +231,20 @@ function Series() {
   )
 }
 
-const TABLES = ['organizations', 'event_series', 'leads', 'events', 'event_partners', 'tasks', 'task_templates', 'donations', 'interactions', 'calendar_items', 'goals', 'documents', 'templates']
-
 function Backup() {
   const [msg, setMsg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [last, setLast] = useState<string | null>(null)
+  useEffect(() => {
+    lastBackup().then((x) => setLast(x.last))
+  }, [msg])
   async function backup() {
-    const out: Record<string, unknown[]> = {}
-    for (const t of TABLES) out[t] = must(await supabase.from(t).select('*').limit(100000)) as unknown[]
-    download(`events-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ version: 1, exported_at: new Date().toISOString(), data: out }, null, 2), 'application/json')
-    localStorage.setItem('last_backup', new Date().toISOString())
-    setMsg('Backup downloaded. Keep it somewhere safe (e.g. iCloud Drive or OneDrive).')
+    try {
+      await runBackup()
+      setMsg('Backup downloaded. Keep it somewhere safe (e.g. iCloud Drive or OneDrive).')
+    } catch (e) {
+      setError((e as Error).message)
+    }
   }
   async function restore(file: File) {
     setError(null)
@@ -252,7 +255,7 @@ function Backup() {
       let n = 0
       // leads reference events and vice versa: insert leads without event_id first, then patch
       const leadEvents = (json.data.leads ?? []).map((l) => ({ id: l.id, event_id: l.event_id }))
-      for (const t of TABLES) {
+      for (const t of BACKUP_TABLES) {
         let rows = (json.data[t] ?? []).map((r) => ({ ...r, owner_id: u.user!.id }))
         if (t === 'leads') rows = rows.map((r) => ({ ...r, event_id: null }))
         for (let i = 0; i < rows.length; i += 500) {
@@ -266,15 +269,14 @@ function Backup() {
       setError((e as Error).message)
     }
   }
-  const last = localStorage.getItem('last_backup')
   return (
     <Card title="Data backup">
       <ErrorNote error={error} />
       {msg && <div className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</div>}
       <p className="mb-3 text-sm text-stone-600">
-        Your data lives in the cloud database. Download a full copy every month or so as an extra safety net. Uploaded files (photos, receipts) are not included; links are.
+        Your data lives in the cloud database. Download a full copy every month as a safety net; a reminder appears on the last day of each month until you do. Uploaded files (photos, receipts) are not included; links are.
       </p>
-      {last && <p className="mb-3 text-xs text-stone-500">Last backup from this device: {format(new Date(last), 'MMM d, yyyy')}</p>}
+      {last && <p className="mb-3 text-xs text-stone-500">Last backup: {format(new Date(last), 'MMM d, yyyy')}</p>}
       <div className="flex flex-wrap gap-3">
         <Button variant="primary" onClick={backup}>
           Download full backup

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { cx } from './ui'
+import BackupReminder from './BackupReminder'
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: '◎' },
@@ -46,6 +47,7 @@ export default function Layout() {
         <nav className="flex flex-col gap-0.5">{NAV.map((n) => link(n))}</nav>
       </aside>
       <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8" key={loc.pathname}>
+        <BackupReminder />
         <Outlet />
       </main>
       <nav className="no-print fixed inset-x-0 bottom-0 z-40 flex border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
