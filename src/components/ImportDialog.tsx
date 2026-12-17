@@ -203,9 +203,14 @@ function ImportDialog({ spec, onClose, onDone }: { spec: ImportTarget; onClose: 
             </label>
             <p className="mt-2 text-xs text-stone-500">
               Any column layout works: you'll match the columns below. The first row with headings is used as the header.{' '}
+              <a className="font-medium text-amber-800 underline" href={`${import.meta.env.BASE_URL}import-templates.xlsx`} download>
+                Download the Excel template
+              </a>{' '}
+              (a tab for every list, examples and a column guide) or a{' '}
               <button type="button" className="underline" onClick={blankTemplate}>
-                Download a blank template
+                blank CSV for {spec.noun}
               </button>
+              .
             </p>
           </div>
 
