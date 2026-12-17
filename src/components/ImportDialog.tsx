@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import readXlsxFile from 'read-excel-file/browser'
 import { Button, ErrorNote, Modal, Select } from './ui'
-import { TARGETS, autoMap, norm, parseCsv, parseValue, type ImportTarget } from '../lib/importers'
+import { TARGETS, autoMap, formatHint, norm, parseCsv, parseValue, type ImportTarget } from '../lib/importers'
 import { all, createTasksFromTemplates, planChecklist } from '../lib/data'
 import { must, supabase } from '../lib/supabase'
 import { download, toCsv } from '../lib/csv'
@@ -69,7 +69,10 @@ function ImportDialog({ spec, onClose, onDone }: { spec: ImportTarget; onClose: 
       list = list.filter((s) => s.rows.length)
       if (!list.length) throw new Error('That file looks empty.')
       setSheets(list)
-      applySheet(list, 0)
+      // pick the tab named after this list (e.g. "Partners") if the workbook has one
+      const want = norm(spec.noun.split(' ')[0])
+      const idx = list.findIndex((s) => norm(s.name).includes(want))
+      applySheet(list, Math.max(0, idx))
     } catch (e) {
       setError((e as Error).message)
     }
@@ -173,7 +176,7 @@ function ImportDialog({ spec, onClose, onDone }: { spec: ImportTarget; onClose: 
   }
 
   function blankTemplate() {
-    const cols = spec.fields.filter((f) => !(spec.table === 'leads' && ['first_name', 'last_name'].includes(f.key))).map((f) => f.label)
+    const cols = spec.fields.filter((f) => !(spec.table === 'leads' && f.key === 'name')).map((f) => f.label)
     download(`${spec.noun.replace(/\s/g, '-')}-import-template.csv`, toCsv([], cols))
   }
 
@@ -205,6 +208,30 @@ function ImportDialog({ spec, onClose, onDone }: { spec: ImportTarget; onClose: 
               </button>
             </p>
           </div>
+
+          <details className="rounded-lg border border-stone-200 p-3 text-sm">
+            <summary className="cursor-pointer font-medium">How to format the spreadsheet</summary>
+            <ul className="mt-2 space-y-0.5 text-xs text-stone-600">
+              <li>• One row per {spec.noun.replace(/s$/, '')}, with column headings in the first row. Column order and extra columns don't matter.</li>
+              <li>• Only columns marked * are required. Blank cells are fine.</li>
+              <li>• Excel dates, 3/14/2027, 2027-03-14 and Mar 14 2027 all work as dates. $1,200 and 20% work as numbers.</li>
+            </ul>
+            <table className="mt-2 w-full text-xs">
+              <tbody className="divide-y divide-stone-100">
+                {spec.fields
+                  .filter((f) => !(spec.table === 'leads' && f.key === 'name'))
+                  .map((f) => (
+                    <tr key={f.key}>
+                      <td className="py-1 pr-3 align-top font-medium whitespace-nowrap">
+                        {f.label}
+                        {f.required ? ' *' : ''}
+                      </td>
+                      <td className="py-1 text-stone-600">{formatHint(f)}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </details>
 
           {sheets && sheet && (
             <>

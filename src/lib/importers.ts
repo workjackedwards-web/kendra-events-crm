@@ -27,7 +27,7 @@ export const TARGETS: Record<string, ImportTarget> = {
     noun: 'leads',
     fields: [
       t('name', 'Name', ['full name', 'lead', 'client', 'customer', 'host', 'organization', 'org', 'business'], { required: true }),
-      t('first_name', 'First name', ['first']),
+      t('first_name', 'First name *', ['first', 'first name']),
       t('last_name', 'Last name', ['last', 'surname']),
       t('contact_name', 'Contact person', ['contact']),
       t('email', 'Email', ['e-mail', 'email address']),
@@ -319,4 +319,35 @@ export function parseCsv(text: string): string[][] {
     rows.push(row)
   }
   return rows
+}
+
+/** Plain-language format for the in-app guide. */
+export function formatHint(f: FieldSpec): string {
+  const extra: Record<string, string> = {
+    first_name: 'Required unless you have one "Name" column instead (person or organization).',
+    last_name: 'Combined with First name.',
+    start_time: 'Like 6pm, 6:30 PM or 18:00. Leave blank for noon.',
+    end_time: 'Like 8pm or 20:00.',
+    partner: 'Organization name exactly as it appears in Partners (import Partners first). Unmatched names go into Notes.',
+    event: 'Event name exactly as it appears in Events. Leave blank for a standalone task.',
+    giveback_pct: 'Number like 20 or 20%. Leave blank for 20% on giveback events.',
+    start_date: 'Event day. Past dates are saved as history; future dates also get a checklist.',
+  }
+  if (extra[f.key]) return extra[f.key]
+  switch (f.type) {
+    case 'date':
+      return 'A date: 3/14/2027, 2027-03-14 or Mar 14 2027.'
+    case 'number':
+      return 'A number. $ , and % are fine.'
+    case 'int':
+      return 'A whole number.'
+    case 'bool':
+      return 'Yes / Done / X for done; anything else means not done.'
+    case 'list':
+      return `One or more, separated by commas: ${f.options!.join(', ')}. Close spellings work (e.g. "KGB", "pop-up").`
+    case 'enum':
+      return `One of: ${f.options!.join(', ')}.`
+    default:
+      return 'Any text.'
+  }
 }
