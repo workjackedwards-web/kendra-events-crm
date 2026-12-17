@@ -33,6 +33,8 @@ jobs:
           # Both values are public by design; your data is protected by row-level security.
           VITE_SUPABASE_URL: https://tvbbduoxrvyacwrykecl.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_bATL8DtpS9fZQzpjsGtfeA_o5ttgc3u
+      # Any wrong path under the site (old link, typo, email redirect) still opens the app
+      - run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
