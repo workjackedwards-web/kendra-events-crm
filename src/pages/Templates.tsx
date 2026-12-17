@@ -18,7 +18,7 @@ export default function Templates() {
     if (!sel?.name) return setError('Name is required.')
     const row = { name: sel.name, category: sel.category ?? 'Email', subject: sel.subject ?? null, body: sel.body ?? '' }
     const res = sel.id ? await supabase.from('templates').update(row).eq('id', sel.id).select().single() : await supabase.from('templates').insert(row).select().single()
-    if (res.error) return setError(res.error.message)
+    if (res.error) return setError(res.error.code === '23505' ? 'A template with that name already exists.' : res.error.message)
     setSel(res.data as Template)
     setError(null)
     reload()

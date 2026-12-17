@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import TemplateUse from '../components/TemplateUse'
+import ImportButton from '../components/ImportDialog'
 import { Badge, Button, Card, Empty, ErrorNote, Field, Input, Loading, Modal, PageHeader, Select, Textarea, cx } from '../components/ui'
 import { all, useLoad } from '../lib/data'
 import { must, supabase } from '../lib/supabase'
@@ -40,6 +41,7 @@ export default function Donations() {
         actions={
           <>
             <Button onClick={() => downloadCsv('donations', list as unknown as Record<string, unknown>[])}>Export CSV</Button>
+            <ImportButton target="donations" onDone={reload} />
             <Button variant="primary" onClick={() => setEditing({ status: 'New', submitted_date: today() })}>
               + Request
             </Button>

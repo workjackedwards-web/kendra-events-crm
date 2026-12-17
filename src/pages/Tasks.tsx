@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { addDays } from 'date-fns'
+import ImportButton from '../components/ImportDialog'
 import { TaskEditor, TaskListView } from '../components/TaskList'
 import { Button, Card, Input, Loading, PageHeader, Select } from '../components/ui'
 import { all, useLoad } from '../lib/data'
@@ -58,6 +59,7 @@ export default function Tasks() {
             >
               Export CSV
             </Button>
+            <ImportButton target="tasks" onDone={reload} />
             <Button variant="primary" onClick={() => setEditing({})}>
               + Task
             </Button>

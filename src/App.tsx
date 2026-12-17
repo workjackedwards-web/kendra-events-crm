@@ -36,7 +36,7 @@ export default function App() {
     if (!session) return
     const name = session.user.user_metadata?.name as string | undefined
     if (name) localStorage.setItem('my_name', name)
-    ensureDefaults().catch((e) => console.error('Seeding defaults failed', e))
+    ensureDefaults(session.user.id).catch((e) => console.error('Seeding defaults failed', e))
   }, [session?.user.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isConfigured)

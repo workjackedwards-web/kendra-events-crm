@@ -81,7 +81,8 @@ function Checklists() {
   }
   async function add() {
     if (!title) return
-    must(await supabase.from('task_templates').insert({ event_type: type, title, offset_days: Number(offset) || 0, priority: 'Medium', sort: rows.length }))
+    const res = await supabase.from('task_templates').insert({ event_type: type, title, offset_days: Number(offset) || 0, priority: 'Medium', sort: rows.length })
+    if (res.error) return alert(res.error.code === '23505' ? 'That task is already on this checklist.' : res.error.message)
     setTitle('')
     reload()
   }

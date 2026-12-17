@@ -14,7 +14,8 @@
     "date-fns": "^4.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.8"
+    "react-router-dom": "^7.18.8",
+    "read-excel-file": "^9.3.29"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

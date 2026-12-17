@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Interactions from '../components/Interactions'
 import TemplateUse from '../components/TemplateUse'
+import ImportButton from '../components/ImportDialog'
 import { Badge, Button, Card, Chips, Empty, ErrorNote, Field, Input, Loading, Modal, PageHeader, Select, Textarea, cx } from '../components/ui'
 import { all, useLoad } from '../lib/data'
 import { must, supabase } from '../lib/supabase'
@@ -88,6 +89,7 @@ export default function Leads() {
         actions={
           <>
             <Button onClick={() => downloadCsv('leads', list as unknown as Record<string, unknown>[])}>Export CSV</Button>
+            <ImportButton target="leads" onDone={reload} />
             <Button onClick={() => setBulkOpen(true)}>Bulk add</Button>
             <Button variant="primary" onClick={() => setEditing({ status: 'New', event_types: [], initial_contact_date: today() })}>
               + Lead

@@ -28,6 +28,7 @@ The **event record** is the center: outreach, partners, tasks, calendar, documen
 | Templates | Email/recap/memo templates with `{{fields}}` filled from the event, partner or lead. Copy or open in the email app |
 | Team memo | Printable one-page memo built from the event page |
 | Goals | Editable monthly targets (Color Bar defaults to 14); a target carries forward until changed |
+| Excel import | "Import Excel" on Events, Leads, Partners, Donations and Tasks: upload any .xlsx or .csv, match your columns, preview, import. Past events come in as history; upcoming ones get checklists |
 | Backup | Download everything as JSON and restore it; CSV export on every list |
 
 ## Setup (about 10 minutes, all clicking)
@@ -37,7 +38,7 @@ The site address will be **https://workjackedwards-web.github.io/kendra-events-c
 ### 1. Supabase (database + login)
 
 1. Open the project at [supabase.com/dashboard](https://supabase.com/dashboard).
-2. **SQL Editor → New query**: paste the whole contents of [`supabase/migrations/20261217000000_init.sql`](supabase/migrations/20261217000000_init.sql) and click **Run**. You should see "Success. No rows returned".
+2. **SQL Editor → New query**: paste the whole contents of [`supabase/migrations/20261217000000_init.sql`](supabase/migrations/20261217000000_init.sql) and click **Run**. You should see "Success. No rows returned". Then do the same with every later file in [`supabase/migrations/`](supabase/migrations/), oldest first.
 3. **Authentication → Users → Add user → Create new user**: her email and a password, tick **Auto confirm user**.
 4. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up".
 5. **Authentication → URL Configuration**: set **Site URL** to the site address above (needed for "forgot password" emails).

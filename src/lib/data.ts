@@ -34,17 +34,26 @@ export async function all<T>(table: string, order = 'created_at', ascending = fa
   return must(await supabase.from(table).select('*').order(order, { ascending }).limit(10000)) as T[]
 }
 
-/** Seed checklist and email templates the first time a user signs in. */
-export async function ensureDefaults() {
+/**
+ * Seed checklist and email templates the first time a user signs in.
+ * Safe if it runs twice at once (two devices, double sign-in event): unique
+ * indexes plus "ignore duplicates" mean the second run adds nothing.
+ */
+export async function ensureDefaults(ownerId: string) {
   const { count } = await supabase.from('task_templates').select('id', { count: 'exact', head: true })
   if (!count) {
     const rows = Object.entries(DEFAULT_TASK_TEMPLATES).flatMap(([event_type, list]) =>
-      list.map(([title, offset_days, priority, tag], i) => ({ event_type, title, offset_days, priority, tag: tag ?? null, sort: i })),
+      list.map(([title, offset_days, priority, tag], i) => ({ owner_id: ownerId, event_type, title, offset_days, priority, tag: tag ?? null, sort: i })),
     )
-    must(await supabase.from('task_templates').insert(rows))
+    must(await supabase.from('task_templates').upsert(rows, { onConflict: 'owner_id,event_type,title', ignoreDuplicates: true }))
   }
   const t = await supabase.from('templates').select('id', { count: 'exact', head: true })
-  if (!t.count) must(await supabase.from('templates').insert(DEFAULT_EMAIL_TEMPLATES))
+  if (!t.count)
+    must(
+      await supabase
+        .from('templates')
+        .upsert(DEFAULT_EMAIL_TEMPLATES.map((x) => ({ ...x, owner_id: ownerId })), { onConflict: 'owner_id,name', ignoreDuplicates: true }),
+    )
 }
 
 /** Checklist rows for the chosen types, de-duplicated by title, minus disabled optional tags. */

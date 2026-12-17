@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import OrgForm, { orgRow } from '../components/OrgForm'
+import ImportButton from '../components/ImportDialog'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Loading, Modal, PageHeader, Select } from '../components/ui'
 import { all, useLoad } from '../lib/data'
 import { supabase } from '../lib/supabase'
@@ -13,7 +14,7 @@ import { metrics, money } from '../lib/calc'
 
 export default function Partners() {
   const nav = useNavigate()
-  const { data } = useLoad(async () => ({
+  const { data, reload } = useLoad(async () => ({
     orgs: await all<Organization>('organizations', 'name', true),
     events: await all<EventRec>('events'),
   }))
@@ -62,6 +63,7 @@ export default function Partners() {
         actions={
           <>
             <Button onClick={() => downloadCsv('partners', list as unknown as Record<string, unknown>[])}>Export CSV</Button>
+            <ImportButton target="organizations" onDone={reload} />
             <Button variant="primary" onClick={() => setCreating({ relationship_status: 'Prospect', potential_event_types: [] })}>
               + Partner
             </Button>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import ImportButton from '../components/ImportDialog'
 import { Badge, Button, Card, Empty, Input, Loading, PageHeader, Select } from '../components/ui'
 import { all, useLoad } from '../lib/data'
 import type { EventRec, Organization } from '../lib/types'
@@ -10,7 +11,7 @@ import { downloadCsv } from '../lib/csv'
 
 export default function Events() {
   const [params, setParams] = useSearchParams()
-  const { data } = useLoad(async () => ({
+  const { data, reload } = useLoad(async () => ({
     events: await all<EventRec>('events', 'start_at', true),
     orgs: await all<Organization>('organizations', 'name', true),
   }))
@@ -91,6 +92,7 @@ export default function Events() {
         actions={
           <>
             <Button onClick={exportCsv}>Export CSV</Button>
+            <ImportButton target="events" onDone={reload} />
             <Link to="/events/new">
               <Button variant="primary">+ New event</Button>
             </Link>
