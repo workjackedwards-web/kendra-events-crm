@@ -1,7 +1,8 @@
 // Minimal offline shell: cache the app files, always fetch data live.
 const CACHE = 'events-shell-v1'
+const ROOT = new URL('./', self.location).pathname
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.webmanifest'])))
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([ROOT, ROOT + 'manifest.webmanifest'])))
   self.skipWaiting()
 })
 self.addEventListener('activate', (e) => {
@@ -16,9 +17,9 @@ self.addEventListener('fetch', (e) => {
     fetch(e.request)
       .then((res) => {
         const copy = res.clone()
-        caches.open(CACHE).then((c) => c.put(e.request.mode === 'navigate' ? '/' : e.request, copy))
+        caches.open(CACHE).then((c) => c.put(e.request.mode === 'navigate' ? ROOT : e.request, copy))
         return res
       })
-      .catch(() => caches.match(e.request.mode === 'navigate' ? '/' : e.request)),
+      .catch(() => caches.match(e.request.mode === 'navigate' ? ROOT : e.request)),
   )
 })

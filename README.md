@@ -2,7 +2,7 @@
 
 A personal CRM for planning and tracking store events, community partnerships, Color Bar parties and in-kind donations. Works on a laptop and on a phone (add it to the home screen and it behaves like an app).
 
-Built with React + Vite + Tailwind, with [Supabase](https://supabase.com) for the database, login and file storage. Deploys to [Vercel](https://vercel.com) for free.
+Built with React + Vite + Tailwind, with [Supabase](https://supabase.com) for the database, login and file storage. Hosted free on GitHub Pages: every push to `main` rebuilds the site automatically.
 
 > Personal tool. Not affiliated with or endorsed by any retailer.
 
@@ -30,27 +30,29 @@ The **event record** is the center: outreach, partners, tasks, calendar, documen
 | Goals | Editable monthly targets (Color Bar defaults to 14); a target carries forward until changed |
 | Backup | Download everything as JSON and restore it; CSV export on every list |
 
-## Setup (about 15 minutes)
+## Setup (about 10 minutes, all clicking)
 
-### 1. Supabase
+The site address will be **https://workjackedwards-web.github.io/kendra-events-crm/**
 
-1. Create a free project at [supabase.com/dashboard](https://supabase.com/dashboard).
-2. Open **SQL Editor → New query**, paste the contents of [`supabase/migrations/20261217000000_init.sql`](supabase/migrations/20261217000000_init.sql) and click **Run**.
-3. **Authentication → Users → Add user → Create new user**: enter her email and a password, tick *Auto confirm user*.
-4. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up" so nobody else can create an account.
-5. **Project Settings → API**: copy the **Project URL** and the **anon / publishable key**.
+### 1. Supabase (database + login)
 
-### 2. Vercel
+1. Open the project at [supabase.com/dashboard](https://supabase.com/dashboard).
+2. **SQL Editor → New query**: paste the whole contents of [`supabase/migrations/20261217000000_init.sql`](supabase/migrations/20261217000000_init.sql) and click **Run**. You should see "Success. No rows returned".
+3. **Authentication → Users → Add user → Create new user**: her email and a password, tick **Auto confirm user**.
+4. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up".
+5. **Authentication → URL Configuration**: set **Site URL** to the site address above (needed for "forgot password" emails).
 
-1. [vercel.com/new](https://vercel.com/new) → import this GitHub repo (framework preset: Vite).
-2. Add environment variables:
-   - `VITE_SUPABASE_URL` = Project URL
-   - `VITE_SUPABASE_ANON_KEY` = anon / publishable key
-3. Deploy. Then in Supabase **Authentication → URL Configuration**, set **Site URL** to the Vercel URL (needed for password-reset emails).
+### 2. GitHub Pages (the website)
+
+1. GitHub Pages on a **private** repo needs a paid GitHub plan. On a free account, first go to **Settings → General → Danger Zone → Change visibility → Public**. That's safe: the code holds no secrets, and nobody can read her data without her login.
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. **Actions** tab → "Deploy to GitHub Pages" → **Run workflow** (or just push any change). When it turns green, the site is live.
+
+The Supabase URL and publishable key are set in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Both are public by design; the database only shows data to the signed-in owner (row-level security).
 
 ### 3. Phone
 
-Open the Vercel URL in Safari → Share → **Add to Home Screen**.
+Open the site in Safari → Share → **Add to Home Screen**.
 
 ## Local development
 

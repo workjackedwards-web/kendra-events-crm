@@ -27,7 +27,7 @@ export default function Login() {
 
   async function reset() {
     if (!email) return setError('Enter your email first.')
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname })
     if (error) setError(error.message)
     else setMsg('Password reset email sent.')
   }
