@@ -29,6 +29,8 @@ The **event record** is the center: outreach, partners, tasks, calendar, documen
 | Team memo | Printable one-page memo built from the event page |
 | Goals | Editable monthly targets (Color Bar defaults to 14); a target carries forward until changed |
 | Excel import | "Import Excel" on Events, Leads, Partners, Donations and Tasks: upload any .xlsx or .csv, match your columns, preview, import. Past events come in as history; upcoming ones get checklists. Ready-made workbook with one tab per list and a column guide: [docs/import-templates.xlsx](docs/import-templates.xlsx) |
+| Calendar feed | Private link she subscribes to once in Outlook, iPhone or Google; events (tentative ones marked), meetings, promotions and optionally tasks stay in sync one-way |
+| Phone notifications | 8 AM summary on days something is due: events today, overdue/due tasks, follow-ups, donation deadlines, month-end backup |
 | Backup | Download everything as JSON and restore it; CSV export on every list |
 
 ## Setup (about 10 minutes, all clicking)
@@ -54,6 +56,18 @@ The Supabase URL and publishable key are set in [`.github/workflows/deploy.yml`]
 ### 3. Phone
 
 Open the site in Safari → Share → **Add to Home Screen**.
+
+## Calendar feed and notifications (one-time, about 10 minutes)
+
+Two small server functions power these: `calendar` (a private .ics link she subscribes to in Outlook, iPhone or Google) and `push` (an 8 AM summary on days something is due). GitHub deploys them to Supabase for you.
+
+1. **Supabase → SQL Editor → New query**: paste all of `supabase/migrations/20261218000000_calendar_push.sql` and click **Run**. It is safe to run twice.
+2. **Supabase → your avatar (top right) → Account preferences → Access Tokens → Generate new token.** Name it `github-functions` and copy it. It can manage your Supabase projects, so put it only in the next step and nowhere else.
+3. **GitHub → this repo → Settings → Secrets and variables → Actions → New repository secret.** Name: `SUPABASE_ACCESS_TOKEN`. Value: the token. Save.
+4. **GitHub → Actions → "Deploy Supabase functions" → Run workflow.** It should go green in about a minute. After this, any change to `supabase/functions` deploys itself.
+5. **On her phone**: open the site in Safari → Share → **Add to Home Screen** → open it from the Home Screen and sign in → **Settings → Notifications & calendar** → **Turn on notifications** → Allow → **Send a test**. Then **Create my calendar link → Add to iPhone / Mac Calendar**.
+
+Notes: notifications are per device (turn them on on the laptop too if wanted). The calendar link is private but not password-protected: "Make a new link" kills the old one. Outlook and Google refresh subscribed calendars every few hours; iPhone can be set to 15 minutes. The daily job runs at 12:00 and 13:00 UTC and only sends at 8 AM Charleston time, so it survives daylight saving.
 
 ## Local development
 

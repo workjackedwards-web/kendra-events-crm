@@ -9,16 +9,18 @@ import { DEFAULT_TASK_TEMPLATES } from '../lib/defaults'
 import { MY_NAME_KEY, getMyName } from '../lib/merge'
 import { monthKey } from '../lib/dates'
 import { BACKUP_TABLES, lastBackup, runBackup } from '../lib/backup'
+import AlertsSettings from '../components/AlertsSettings'
 
 export default function Settings() {
   const [tab, setTab] = useState('Goals')
   return (
     <div>
       <PageHeader title="Settings" />
-      <Tabs tabs={['Goals', 'Checklists', 'Recurring events', 'Backup', 'Account']} value={tab} onChange={setTab} />
+      <Tabs tabs={['Goals', 'Checklists', 'Recurring events', 'Notifications & calendar', 'Backup', 'Account']} value={tab} onChange={setTab} />
       {tab === 'Goals' && <Goals />}
       {tab === 'Checklists' && <Checklists />}
       {tab === 'Recurring events' && <Series />}
+      {tab === 'Notifications & calendar' && <AlertsSettings />}
       {tab === 'Backup' && <Backup />}
       {tab === 'Account' && <Account />}
     </div>
